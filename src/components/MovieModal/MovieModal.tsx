@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { type Movie } from "../../types/movie";
 import css from "./MovieModal.module.css";
@@ -8,9 +8,18 @@ interface MovieModalProps {
   onClose: () => void;
 }
 
-const modalRoot = document.getElementById("modal-root") || document.body;
+const MovieModal = ({ movie, onClose }: MovieModalProps) => {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
+  useEffect(() => {
+    const openedFrom = document.activeElement;
+    closeButtonRef.current?.focus();
+
+    return () => {
+      if (openedFrom instanceof HTMLElement) openedFrom.focus();
+    };
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -23,11 +32,11 @@ const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = "";
     };
   }, [onClose]);
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleBackdropClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       onClose();
     }
@@ -38,38 +47,38 @@ const MovieModal: React.FC<MovieModalProps> = ({ movie, onClose }) => {
       className={css.backdrop}
       role="dialog"
       aria-modal="true"
+      aria-label={movie.title}
       onClick={handleBackdropClick}
     >
       <div className={css.modal}>
         <button
+          ref={closeButtonRef}
+          type="button"
           className={css.closeButton}
           aria-label="Close modal"
           onClick={onClose}
         >
           &times;
         </button>
-        <img
-          src={
-            movie.backdrop_path
-              ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}`
-              : "https://via.placeholder.com/1280x720?text=No+Image"
-          }
-          alt={movie.title}
-          className={css.image}
-        />
+        {movie.backdrop_path && (
+          <img
+            src={`https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`}
+            alt=""
+            className={css.image}
+          />
+        )}
         <div className={css.content}>
           <h2>{movie.title}</h2>
-          <p>{movie.overview}</p>
-          <p>
-            <strong>Release Date:</strong> {movie.release_date}
+          <p className={css.meta}>
+            {movie.release_date || "Release date unknown"}
+            {movie.vote_average > 0 &&
+              ` · ★ ${movie.vote_average.toFixed(1)}/10`}
           </p>
-          <p>
-            <strong>Rating:</strong> {movie.vote_average}/10
-          </p>
+          <p>{movie.overview || "No description available."}</p>
         </div>
       </div>
     </div>,
-    modalRoot,
+    document.body,
   );
 };
 

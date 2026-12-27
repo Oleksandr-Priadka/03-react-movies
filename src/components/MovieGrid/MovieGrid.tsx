@@ -1,4 +1,3 @@
-import React from "react";
 import { type Movie } from "../../types/movie";
 import css from "./MovieGrid.module.css";
 
@@ -7,24 +6,32 @@ interface MovieGridProps {
   onSelect: (movie: Movie) => void;
 }
 
-const MovieGrid: React.FC<MovieGridProps> = ({ movies, onSelect }) => {
+const MovieGrid = ({ movies, onSelect }: MovieGridProps) => {
   return (
     <ul className={css.grid}>
       {movies.map((movie) => (
-        <li key={movie.id} onClick={() => onSelect(movie)}>
-          <div className={css.card}>
-            <img
-              className={css.image}
-              src={
-                movie.poster_path
-                  ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
-                  : "https://via.placeholder.com/500x750?text=No+Image"
-              }
-              alt={movie.title}
-              loading="lazy"
-            />
-            <h2 className={css.title}>{movie.title}</h2>
-          </div>
+        <li key={movie.id}>
+          <button
+            type="button"
+            className={css.card}
+            onClick={() => onSelect(movie)}
+          >
+            {movie.poster_path ? (
+              <img
+                className={css.image}
+                src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                alt=""
+                loading="lazy"
+              />
+            ) : (
+              <span className={css.noImage}>No poster</span>
+            )}
+            <span className={css.title}>{movie.title}</span>
+            <span className={css.meta}>
+              {movie.release_date?.slice(0, 4) || "Unknown year"}
+              {movie.vote_average > 0 && ` · ★ ${movie.vote_average.toFixed(1)}`}
+            </span>
+          </button>
         </li>
       ))}
     </ul>
