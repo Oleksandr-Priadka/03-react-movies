@@ -2,6 +2,8 @@
 
 Movie search app. Type a title, browse the posters and open a movie to see its details.
 
+**[Live demo](https://03-react-movies-tine-x-lab.vercel.app)**
+
 ## Features
 
 - Search movies by title through the TMDB API
